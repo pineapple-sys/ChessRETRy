@@ -9,6 +9,9 @@ class Jeu:
         self.black_checked = False
         self.active = []
         self.possible = {}
+        #Liste contenant la derniere piece ayant réalisé un double pas
+        self.enpassant = []
+        
 
     def start(self, POS, other):
         for elem in POS:
@@ -52,17 +55,26 @@ class Jeu:
                             break
                         piece.possible.append(newpos)
             if piece.name == "pawn":
+                enpassant1 = [piece.pos[0]-SIZE, piece.pos[1]]
+                enpassant2 = [piece.pos[0]+SIZE, piece.pos[1]]
                 if piece.color == "white":
                     pos1 = [piece.pos[0], piece.pos[1]-SIZE]
                     pos2 = [piece.pos[0], piece.pos[1] - 2*SIZE]
                     pos3 = [piece.pos[0]-SIZE, piece.pos[1]-SIZE]
                     pos4 = [piece.pos[0]+SIZE, piece.pos[1]-SIZE]
+                    
+
                 else:
                     pos1 = [piece.pos[0], piece.pos[1]+SIZE]
                     pos2 = [piece.pos[0], piece.pos[1] + 2*SIZE]
                     pos3 = [piece.pos[0]-SIZE, piece.pos[1]+SIZE]
                     pos4 = [piece.pos[0]+SIZE, piece.pos[1]+SIZE]
-
+                    
+                    
+                if self.enpassant == enpassant1:
+                    piece.possible.append(pos3)
+                if self.enpassant == enpassant2:
+                    piece.possible.append(pos4)
                 if pos1 not in alliés and pos1 not in ennemi:
                     piece.possible.append(pos1)
                     if not piece.double_pas and pos2 not in alliés and pos2 not in ennemi:
@@ -138,9 +150,15 @@ class Jeu:
                         if coord == move:
                             if active_piece.name == "pawn" and not active_piece.double_pas:
                                 active_piece.double_pas= True
+                            if active_piece.color == "white":
+                                if coord == [active_piece.pos[0], active_piece.pos[1]-2*SIZE]:
+                                    self.enpassant = coord
+                            elif coord == [active_piece.pos[0], active_piece.pos[1]+2*SIZE]:
+                                self.enpassant = coord
+                            else:
+                                self.enpassant = []
                             active_piece.pos = coord
                             if coord in ennemi:
-                                
                                 if self.Turn == self.white:
                                     vs = self.black
                                 else:
@@ -155,6 +173,7 @@ class Jeu:
                                 self.Turn = self.black
                             self.active = []
                             self.startCalcul()
+                            
                             break
     
 
