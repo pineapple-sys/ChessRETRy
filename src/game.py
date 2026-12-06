@@ -8,7 +8,6 @@ class Jeu:
         self.white_checked = False
         self.black_checked = False
         self.active = []
-        self.possible = {}
         #Liste contenant la derniere piece ayant réalisé un double pas
         self.enpassant = []
         
@@ -153,10 +152,21 @@ class Jeu:
                             if active_piece.color == "white":
                                 if coord == [active_piece.pos[0], active_piece.pos[1]-2*SIZE]:
                                     self.enpassant = coord
-                            elif coord == [active_piece.pos[0], active_piece.pos[1]+2*SIZE]:
-                                self.enpassant = coord
-                            else:
-                                self.enpassant = []
+                                elif self.enpassant == [coord[0], coord[1]+SIZE]:
+                                    for piece in self.black:
+                                        if piece.pos == self.enpassant:
+                                            self.black.remove(piece)
+                                else:
+                                    self.enpassant = []
+                            if active_piece.color == "black":
+                                if coord == [active_piece.pos[0], active_piece.pos[1]+2*SIZE]:
+                                    self.enpassant = coord
+                                elif self.enpassant == [coord[0], coord[1]-SIZE]:
+                                    for piece in self.white:
+                                        if piece.pos == self.enpassant:
+                                            self.white.remove(piece)
+                                else:
+                                    self.enpassant = []
                             active_piece.pos = coord
                             if coord in ennemi:
                                 if self.Turn == self.white:

@@ -48,12 +48,13 @@ def main():
 
 
         screen.fill(BLACK)
-        
+        print(partie.enpassant)
         draw_board(screen)
         partie.drawAct(screen)
         partie.drawg(screen)
         partie.drawp(screen)
         py.display.flip()
+        
     
     py.quit()
 
